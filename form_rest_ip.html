@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Определение IP</title>
+</head>
+<body>
+    <form action="" method="POST">
+        <strong>Укажите IP<span class="mf-req">*</span></strong><br />
+        <input type="text" name="ip" id="ip" value="46.226.227.20" /><br /><br />
+        <input type="button" id="send_btn" value="Отправить" />
+    </form>
+    <div id="result"></div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#send_btn").on("click", function () {
+                var ip = $("#ip").val();
+                $.ajax({
+                    type: "POST",
+                    url: "https://suggestions.dadata.ru/suggestions/api/4_1/rs/iplocate/address",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "Authorization": "Token 82e7d6d2b0a91f157a2c99f7480b1c6ad10bfa89"
+                    },
+                    data: JSON.stringify({ ip: ip }),
+                    dataType: "json"
+                })
+                .done(function (result) {
+                    // Проверяем есть ли данные и название города
+                    var city = (result && result.location && result.location.data && result.location.data.city) ? result.location.data.city : "Город не найден";
+
+                    // Выводим название города в блок с id="result"
+                    $("#result").html("<p><strong>Город:" + "</strong> " + city + "</p>");
+                })
+                .fail(function (xhr, status, error) {
+                    $("#result").html("<p style='color:red;'>Ошибка при выполнении запроса: " + status + "</p>");
+                });
+            });
+        });
+    </script>
+</body>
+</html>
